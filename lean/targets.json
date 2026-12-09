@@ -9,5 +9,35 @@
   "harness_revision": "3c7feca4c5b3db77c2eb837228d8c3240ce17095",
   "repository": "lean4human/L4H-20261209-055504-3B58-ShiehYangYuTwelveDotMachineCentralBinomial",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "Let $S_n$ be the set of permutations of $\\{1,\\ldots,n\\}$. The $1\\dot{2}$-machine applies $s_{1\\dot{2}}$ followed by West’s stack-sorting map $s$. A peak is an entry larger than every earlier entry. A peak run starts at a peak and continues up to just before the next peak or to the end of the permutation. By Proposition 3.1, $s_{1\\dot{2}}$ reverses the entries within each peak run and keeps the runs in their original order. Call $\\pi\\in S_n$ machine-sortable if $(s\\circ s_{1\\dot{2}})(\\pi)=(1,2,\\ldots,n)$. Prove that, for every integer $n\\ge 1$, the number of machine-sortable permutations in $S_n$ is\n$$\\binom{2n-2}{n-1}.$$",
+          "title": "Yang, Shieh, and Yu’s Conjecture 6.1 on the count of 12̇-machine-sortable permutations",
+          "value": "The formula gives the exact probability $\\binom{2n-2}{n-1}/n!$ that a uniformly chosen permutation of length $n$ is sorted by one application of the machine."
+        },
+        "zh": {
+          "statement": "设 $S_n$ 是 $\\{1,\\ldots,n\\}$ 的全体排列。$1\\dot{2}$ 机器先应用 $s_{1\\dot{2}}$，再应用 West 的栈排序映射 $s$。若某一项大于其左侧的所有项，则称它为峰。峰段从一个峰开始，到下一个峰之前或排列末尾为止。由命题 3.1，$s_{1\\dot{2}}$ 逐段反转各峰段内的元素，峰段之间的顺序保持不变。若 $(s\\circ s_{1\\dot{2}})(\\pi)=(1,2,\\ldots,n)$，则称 $\\pi\\in S_n$ 可由该机器排序。证明对每个整数 $n\\ge 1$，$S_n$ 中可由该机器排序的排列数为\n$$\\binom{2n-2}{n-1}.$$",
+          "title": "Yang、Shieh 与 Yu 的猜想 6.1（12̇ 机器可排序排列的计数）",
+          "value": "该公式给出从长度为 $n$ 的排列中均匀选取一个排列，经一次机器操作便排成恒等排列的确切概率 $\\binom{2n-2}{n-1}/n!$。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Michael Yang",
+          "Hansen Shieh",
+          "Ashley Yu"
+        ],
+        "locator": "arXiv:2411.11914v2, §6, Conjecture 6.1, printed p. 10. See §2, p. 3 for peak runs and Proposition 3.1, p. 4 for the dotted-pattern pass.",
+        "path": "README.md",
+        "prior_credit": "Yang, Shieh, and Yu posed the exact count in Conjecture 6.1 and proved the formula for the dotted-pattern pass in Proposition 3.1. The TrureTuring project gives a Lean proof of the full count in D5.S3.Combinatorics.DottedStack.ShiehYangYuTwelveDot.result at commit 837f9c718ae0607cf45876459311ba4677717d22.",
+        "revision": "a2a710ed0c6f89da9671c4d6dffff77b30726fb7",
+        "sha256": "4f41c7c301a942f8fc4a7df28a034c8319702436b2368fad96b73e0a001caa00"
+      },
+      "state": "preparing",
+      "target_digest": "3ce5c2465e3e29fa4c70ff1b5a8e389f07205725b14f6e55daaf463f0478361f"
+    }
+  }
 }
