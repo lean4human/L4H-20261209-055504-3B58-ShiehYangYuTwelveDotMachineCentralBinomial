@@ -1,0 +1,101 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Let $S_n$ be the set of permutations of $\\{1,\\ldots,n\\}$.",
+      "id": "permutation-domain",
+      "lean_fragment": "def twelveDotSortable (n : ℕ) : Set (List ℕ) :=\n  {word | word.Perm (List.range' 1 n) ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "A peak is an entry larger than every earlier entry. A peak run starts at a peak and continues up to just before the next peak or to the end of the permutation. By Proposition 3.1, $s_{1\\dot{2}}$ reverses the entries within each peak run and keeps the runs in their original order.",
+      "id": "peak-runs-and-dotted-pass",
+      "lean_fragment": "def twelveDotPeakRuns : List ℕ → List (List ℕ)\n  | [] => []\n  | peak :: tail =>\n      (peak :: tail.takeWhile (fun entry => decide (entry ≤ peak))) ::\n        twelveDotPeakRuns (tail.dropWhile (fun entry => decide (entry ≤ peak)))\ntermination_by word => word.length\ndecreasing_by\n  exact Nat.lt_succ_of_le (List.length_dropWhile_le _ _)\n\n/-- The dotted-pattern pass reverses each peak run in place (Proposition 3.1). -/\ndef twelveDotPass (word : List ℕ) : List ℕ :=\n  (twelveDotPeakRuns word).map List.reverse |>.flatten",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "West’s map starts with an empty stack and reads the entries from left to right. Before pushing the next entry, repeatedly pop the stack top to the output while the stack is nonempty and its top is smaller than that entry. After the input is exhausted, pop all remaining entries to the output.",
+      "id": "west-stack-pass",
+      "lean_fragment": "def twelveDotWestRun (stack input : List ℕ) : List ℕ :=\n  match input, stack with\n  | [], stack => stack\n  | entry :: tail, [] => twelveDotWestRun [entry] tail\n  | entry :: tail, top :: rest =>\n      if top < entry then top :: twelveDotWestRun rest (entry :: tail)\n      else twelveDotWestRun (entry :: top :: rest) tail\ntermination_by (input.length, stack.length)\ndecreasing_by\n  all_goals simp_wf\n  all_goals omega",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Call $\\pi\\in S_n$ machine-sortable if $(s\\circ s_{1\\dot{2}})(\\pi)=(1,2,\\ldots,n)$.",
+      "id": "composition-and-sortability",
+      "lean_fragment": "  {word | word.Perm (List.range' 1 n) ∧\n    twelveDotWestRun [] (twelveDotPass word) = List.range' 1 n}",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Prove that, for every integer $n\\ge 1$, the number of machine-sortable permutations in $S_n$ is\n$$\\binom{2n-2}{n-1}.$$",
+      "id": "positive-size-exact-count",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ n : ℕ, 1 ≤ n → (twelveDotSortable n).ncard = (2 * n - 2).choose (n - 1)",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-a2a710ed0c6f89da9671c4d6dffff77b30726fb7",
+  "reading": {
+    "en": {
+      "contribution": "The target states the full conjecture as a finite set cardinality, with peak-run reversal and the greedy West pass implemented directly on lists of the labels 1 through n.",
+      "credit": "Michael Yang, Hansen Shieh, and Ashley Yu state Conjecture 6.1 and prove the peak-run identity used in the target. The paper also thanks Yunseo Choi for suggesting the problem in its general acknowledgements. TrureTuring supplies the later Lean proof.",
+      "motivation": "Section 6 asks for the 12̇ analogue of Theorem 4.2, which enumerates one-pass sortable permutations for the 21̇-machine. The answer gives the exact one-pass sorting probability after division by n!.",
+      "statement": "Let $S_n$ be the set of permutations of $\\{1,\\ldots,n\\}$. The $1\\dot{2}$-machine applies $s_{1\\dot{2}}$ followed by West’s stack-sorting map $s$. A peak is an entry larger than every earlier entry. A peak run starts at a peak and continues up to just before the next peak or to the end of the permutation. By Proposition 3.1, $s_{1\\dot{2}}$ reverses the entries within each peak run and keeps the runs in their original order. Call $\\pi\\in S_n$ machine-sortable if $(s\\circ s_{1\\dot{2}})(\\pi)=(1,2,\\ldots,n)$. Prove that, for every integer $n\\ge 1$, the number of machine-sortable permutations in $S_n$ is\n$$\\binom{2n-2}{n-1}.$$",
+      "title": "Yang, Shieh, and Yu’s Conjecture 6.1 on the count of 12̇-machine-sortable permutations"
+    },
+    "zh": {
+      "contribution": "目标覆盖所有正整数 n，直接在由 1 至 n 构成的排列列表上实现峰段反转和 West 栈排序，再用有限集合的基数表述原猜想。",
+      "credit": "Michael Yang、Hansen Shieh 与 Ashley Yu 陈述了第 6.1 条猜想，并证明了所用的峰段反转公式。论文致谢 Yunseo Choi 提出研究问题，未具体指明猜想编号。完整 Lean 解答来自 TrureTuring。",
+      "motivation": "论文定理 4.2 数出可经 21̇ 机器一次排好的排列，第 6.1 条猜想询问 12̇ 机器的对应计数。将所得计数除以 n!，即可得到均匀抽取排列时的一次排序成功概率。",
+      "statement": "设 $S_n$ 是 $\\{1,\\ldots,n\\}$ 的全体排列。$1\\dot{2}$ 机器先应用 $s_{1\\dot{2}}$，再应用 West 的栈排序映射 $s$。若某一项大于其左侧的所有项，则称它为峰。峰段从一个峰开始，到下一个峰之前或排列末尾为止。由命题 3.1，$s_{1\\dot{2}}$ 逐段反转各峰段内的元素，峰段之间的顺序保持不变。若 $(s\\circ s_{1\\dot{2}})(\\pi)=(1,2,\\ldots,n)$，则称 $\\pi\\in S_n$ 可由该机器排序。证明对每个整数 $n\\ge 1$，$S_n$ 中可由该机器排序的排列数为\n$$\\binom{2n-2}{n-1}.$$",
+      "title": "Yang、Shieh 与 Yu 的猜想 6.1（12̇ 机器可排序排列的计数）"
+    }
+  },
+  "repository": "lean4human/L4H-20261209-055504-3B58-ShiehYangYuTwelveDotMachineCentralBinomial",
+  "review_scope": {
+    "boundary_cases": "At n = 1 both passes fix [1] and the binomial coefficient is 1. The positive-size premise excludes size zero and ensures both subtraction expressions have their ordinary integer values.",
+    "correspondence": {
+      "conclusion": "The number of words yielding the increasing list after one composition is exactly the binomial coefficient choosing n−1 from 2n−2.",
+      "correspondence": "The first greater entry starts the next peak run, so reversing the runs implements the dotted pass. The West recursion pops each smaller stack top before the next push and then flushes. List equality picks out the identity, and ncard counts those lists.",
+      "definitions": "Use the one-based permutation alphabet from §2, its peak runs, the reversal formula of Proposition 3.1, and the greedy West pass of the introduction.",
+      "hypotheses": "The target uses a positive size n and each word must be a permutation of the consecutive list from 1 to n.",
+      "reviewer": "site-review-Mxhz_yXzV0DKNJ7eQHXSQk2Xrge9CQKm5m1z0eB1UGg",
+      "scope": "The registration covers Conjecture 6.1. Section 6 also poses eventual fixed-point behavior of the 21̇-machine in Conjecture 6.2 and asks about extensions to Coxeter groups, words, and partition diagrams.",
+      "source_statement": "ArXiv 2411.11914v2, §6, p. 10, Conjecture 6.1 gives the central binomial count of the elements of S_n sorted by the 12̇-machine."
+    },
+    "dependencies": "The paper supplies the reduction of the dotted pass to peak-run reversal in Proposition 3.1 and the greedy definition of West's map. The frozen file uses Mathlib's list operations, Set.ncard and Nat.choose.",
+    "domains": "The size is a positive natural number. The one-line list represents a permutation of distinct natural labels from 1 through n.",
+    "nonvacuity": "The identity belongs to the counted set for every positive n. Its peak runs are singletons, and West's pass of an increasing list emits that same list.",
+    "preparer": "site-publication-a2a710ed0c6f89da9671c4d6dffff77b30726fb7",
+    "reviewer": "site-review-Mxhz_yXzV0DKNJ7eQHXSQk2Xrge9CQKm5m1z0eB1UGg",
+    "source_sha256": "4f41c7c301a942f8fc4a7df28a034c8319702436b2368fad96b73e0a001caa00",
+    "target_digest": "3ce5c2465e3e29fa4c70ff1b5a8e389f07205725b14f6e55daaf463f0478361f"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Michael Yang",
+      "Hansen Shieh",
+      "Ashley Yu"
+    ],
+    "locator": "arXiv:2411.11914v2, §6, Conjecture 6.1, printed p. 10. See §2, p. 3 for peak runs and Proposition 3.1, p. 4 for the dotted-pattern pass.",
+    "path": "README.md",
+    "prior_credit": "Yang, Shieh, and Yu posed the exact count in Conjecture 6.1 and proved the formula for the dotted-pattern pass in Proposition 3.1. The TrureTuring project gives a Lean proof of the full count in D5.S3.Combinatorics.DottedStack.ShiehYangYuTwelveDot.result at commit 837f9c718ae0607cf45876459311ba4677717d22.",
+    "revision": "a2a710ed0c6f89da9671c4d6dffff77b30726fb7",
+    "sha256": "4f41c7c301a942f8fc4a7df28a034c8319702436b2368fad96b73e0a001caa00"
+  },
+  "source_digest": "4f41c7c301a942f8fc4a7df28a034c8319702436b2368fad96b73e0a001caa00",
+  "sources": {
+    "README.md": {
+      "sha256": "4f41c7c301a942f8fc4a7df28a034c8319702436b2368fad96b73e0a001caa00"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib.Data.List.TakeWhile\nimport Mathlib.Data.Set.Card\n\n/-- Each run begins at a left-to-right maximum of the permutation. -/\ndef twelveDotPeakRuns : List ℕ → List (List ℕ)\n  | [] => []\n  | peak :: tail =>\n      (peak :: tail.takeWhile (fun entry => decide (entry ≤ peak))) ::\n        twelveDotPeakRuns (tail.dropWhile (fun entry => decide (entry ≤ peak)))\ntermination_by word => word.length\ndecreasing_by\n  exact Nat.lt_succ_of_le (List.length_dropWhile_le _ _)\n\n/-- The dotted-pattern pass reverses each peak run in place (Proposition 3.1). -/\ndef twelveDotPass (word : List ℕ) : List ℕ :=\n  (twelveDotPeakRuns word).map List.reverse |>.flatten\n\n/-- The stack head is the top. Pop while the top is smaller than the next input.\nWhen the input is exhausted, emit the stack from top to bottom. -/\ndef twelveDotWestRun (stack input : List ℕ) : List ℕ :=\n  match input, stack with\n  | [], stack => stack\n  | entry :: tail, [] => twelveDotWestRun [entry] tail\n  | entry :: tail, top :: rest =>\n      if top < entry then top :: twelveDotWestRun rest (entry :: tail)\n      else twelveDotWestRun (entry :: top :: rest) tail\ntermination_by (input.length, stack.length)\ndecreasing_by\n  all_goals simp_wf\n  all_goals omega\n\n/-- The machine applies the dotted-pattern pass and then West's pass. -/\ndef twelveDotSortable (n : ℕ) : Set (List ℕ) :=\n  {word | word.Perm (List.range' 1 n) ∧\n    twelveDotWestRun [] (twelveDotPass word) = List.range' 1 n}\n\n/-- Yang, Shieh, and Yu, Conjecture 6.1. -/\ndef wishpool_target_prop : Prop :=\n  ∀ n : ℕ, 1 ≤ n → (twelveDotSortable n).ncard = (2 * n - 2).choose (n - 1)\n",
+    "state": "preparing",
+    "target_digest": "3ce5c2465e3e29fa4c70ff1b5a8e389f07205725b14f6e55daaf463f0478361f"
+  },
+  "target_id": "proposition"
+}
