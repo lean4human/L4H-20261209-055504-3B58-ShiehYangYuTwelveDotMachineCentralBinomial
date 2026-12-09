@@ -1,0 +1,73 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "For n = 1 the domain consists of the singleton list [1]. The empty permutation belongs to size zero and the target quantifier imposes no equality at that size.",
+      "clause": "permutation-domain",
+      "conclusion": "Reading the labels of a permutation from left to right gives its unique list representative. Conversely, every list passing the Perm test defines that permutation.",
+      "definitions": "Section 2, p. 3 defines S_n on labels 1 through n. List.range' 1 n lists those labels exactly once, and List.Perm equates the multisets of list entries.",
+      "dependencies": "List.range' supplies the one-based alphabet and List.Perm enforces multiplicity on the standard ordered natural labels. The count uses Mathlib's Set.ncard.",
+      "hypotheses": "List.Perm requires exactly n entries and one copy of each label, so the recursion is counted only on the paper's permutation domain. The separate guard 1 ≤ n fixes positive size.",
+      "nonvacuity": "The increasing word List.range' 1 n passes the permutation test by reflexivity and is sorted by both of the specified maps.",
+      "quantifiers": "For each positive size n in Conjecture 6.1, the set ranges over every ordering of the same n labels. The cardinality of that set encodes the enumeration.",
+      "scope_and_credit": "The finite permutation domain is the one defined by Michael Yang, Hansen Shieh, and Ashley Yu in §2 of arXiv:2411.11914v2 and used in their Conjecture 6.1.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "If the next entry exceeds the current peak, the current run is a singleton. With no later greater entry, the entire remainder belongs to the final run. At n = 1 the only run is [1].",
+      "clause": "peak-runs-and-dotted-pass",
+      "conclusion": "takeWhile retains the portion that belongs to the current run and dropWhile begins at the next peak. Mapping reverse and flattening concatenates the reversed runs in their original block order.",
+      "definitions": "The first entry is a record. Following entries at most the current peak are below it, and the first greater entry exceeds every preceding entry because the current peak was their maximum.",
+      "dependencies": "List.takeWhile and List.dropWhile use the same decidable order predicate. The tail shortens at each recursive step, and List.reverse followed by flatten implements Proposition 3.1.",
+      "hypotheses": "List.Perm against the consecutive alphabet makes the entries distinct. Thus using ≤ in takeWhile and dropWhile consumes exactly the entries strictly below the current peak.",
+      "nonvacuity": "The paper's p. 3 example 24315 splits as [2], [4,3,1], [5]. Applying the specified reversals gives [2,1,3,4,5] and exercises a nontrivial run.",
+      "quantifiers": "For every permutation list and every successive run, the recursive definition takes the run starting at the next unprocessed peak until its first strictly larger entry.",
+      "scope_and_credit": "Section 2, p. 3 defines peaks and runs, and Proposition 3.1, p. 4 proves the rule for the first pass. Theorem 2.1 also equates the two placements of the dot on the pattern 12.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "An empty stack admits the next input immediately. An exhausted input returns the whole remaining stack, which includes the lone element in the singleton case.",
+      "clause": "west-stack-pass",
+      "conclusion": "When the top is smaller than the incoming entry, pushing would violate the increasing order of the stack from top to bottom. The code pops until pushing preserves that order, then flushes in top-to-bottom order when input is exhausted.",
+      "definitions": "The head of the stack list is its top. A pop puts that head first in the output and recurses with the same input. A push prepends the input head to the stack and consumes it.",
+      "dependencies": "The measure (input.length, stack.length) decreases lexicographically on a push or pop. The recursive definition therefore accounts for each operation of West's map.",
+      "hypotheses": "The input is a permutation and the dotted reversal preserves each label, so a top entry and the next input entry are distinct. Strict comparison then selects the unique greedy move.",
+      "nonvacuity": "The paper's Figure 1 processes 3124. The Lean rules pop 1 before pushing 2, pop 2 and 3 before pushing 4, and finally emit 4, yielding 1234.",
+      "quantifiers": "The recursion considers each unread input head in order and all necessary stack pops before that head is pushed. It consumes the whole dotted-pass output.",
+      "scope_and_credit": "The top-to-bottom increasing rule is West's stack-sorting map as recalled on p. 1 and illustrated in Figure 1 on p. 2 of the cited paper.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At n = 1 both maps fix [1]. At n = 2 the list [2,1] reverses in its single peak run, and [1,2] has two singleton runs. Both images through West's pass are [1,2].",
+      "clause": "composition-and-sortability",
+      "conclusion": "The equality selects precisely the inputs giving the identity after one application of the composite, as required by the machine definition on p. 2 and Conjecture 6.1 on p. 10.",
+      "definitions": "The inner call twelveDotPass forms the sequence after the dotted stack. The outer call twelveDotWestRun [] passes that sequence through West's stack from the empty state.",
+      "dependencies": "The composition relies on Proposition 3.1 for the inner pass and West's greedy rule for the outer pass. List equality compares the entire output, including length and order.",
+      "hypotheses": "The Perm conjunct fixes the input alphabet with multiplicity one. It also fixes which increasing word represents the identity at this size.",
+      "nonvacuity": "The increasing input is composed entirely of singleton runs. At each West step the previously pushed entry is smaller than the incoming one, so West also outputs the increasing word.",
+      "quantifiers": "At every permitted n the sortability condition is evaluated separately for each word representing an element of S_n.",
+      "scope_and_credit": "The cited paper defines the dotted machine as s ∘ sτ̇. Conjecture 6.1 concerns τ̇ equal to 12̇, while Conjecture 6.2 concerns the iterates of the 21̇-machine.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At n = 1 the singleton word [1] qualifies, giving one and agreeing with choose 0 0. At n = 2 both permutations qualify and choose 2 1 equals two.",
+      "clause": "positive-size-exact-count",
+      "conclusion": "There are finitely many orderings of n distinct labels and the sortability test picks a subset. The frozen proposition equates its cardinality to the paper's full central binomial coefficient.",
+      "definitions": "Set.ncard counts the finite set of sortable list representatives. Nat.choose counts subsets of size n−1 among 2n−2 positions, giving the exact coefficient printed in Conjecture 6.1.",
+      "dependencies": "The frozen target uses Mathlib list and set-cardinality definitions. TrureTuring's fixed theorem result proves the complete claim after matching both recursive passes with the frozen definitions.",
+      "hypotheses": "The sole size guard is 1 ≤ n. In this range 2n ≥ 2 and n ≥ 1, so Lean's natural-number subtraction gives the same binomial parameters as integer subtraction.",
+      "nonvacuity": "For every positive n the identity is a qualifying permutation. The universal equality has meaningful finite cardinalities on both sides for the entire source domain.",
+      "quantifiers": "Every integer n ≥ 1 corresponds to a unique natural number meeting the Lean premise. The equality is required for every such n without an upper bound.",
+      "scope_and_credit": "Yang, Shieh, and Yu pose the exact count on p. 10. The paper's acknowledgements thank Yunseo Choi for suggesting the problem without identifying a numbered conjecture. TrureTuring supplies the later Lean proof.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "0fd5e19f687dc9c78261512647a1bedb4030c6cc65bc6436d2109dca89dd2a35",
+  "repository": "lean4human/L4H-20261209-055504-3B58-ShiehYangYuTwelveDotMachineCentralBinomial",
+  "reviewer_operation": "site-review-Mxhz_yXzV0DKNJ7eQHXSQk2Xrge9CQKm5m1z0eB1UGg",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "Conjecture 6.1 on printed p. 10 is the exact count for one application of the 12̇-machine. Section 2 fixes the permutation alphabet and maximal peak runs, the introduction defines the West map and the composition order, and Proposition 3.1 fixes the reversal rule. The five clauses account for the domain, each pass, the identity-output condition, and the full equality for every positive size. The adjacent nontrivial-cycle sentence concerns the finite permutation dynamics of the 21̇-machine stated in Conjecture 6.2. The extension questions on p. 11 concern distinct domains.",
+  "source_digest": "4f41c7c301a942f8fc4a7df28a034c8319702436b2368fad96b73e0a001caa00",
+  "target_id": "proposition"
+}

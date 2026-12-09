@@ -24,6 +24,30 @@
           "value": "该公式给出从长度为 $n$ 的排列中均匀选取一个排列，经一次机器操作便排成恒等排列的确切概率 $\\binom{2n-2}{n-1}/n!$。"
         }
       },
+      "review": {
+        "boundary_cases": "At n = 1 both passes fix [1] and the binomial coefficient is 1. The positive-size premise excludes size zero and ensures both subtraction expressions have their ordinary integer values.",
+        "correspondence": {
+          "conclusion": "The number of words yielding the increasing list after one composition is exactly the binomial coefficient choosing n−1 from 2n−2.",
+          "correspondence": "The first greater entry starts the next peak run, so reversing the runs implements the dotted pass. The West recursion pops each smaller stack top before the next push and then flushes. List equality picks out the identity, and ncard counts those lists.",
+          "definitions": "Use the one-based permutation alphabet from §2, its peak runs, the reversal formula of Proposition 3.1, and the greedy West pass of the introduction.",
+          "hypotheses": "The target uses a positive size n and each word must be a permutation of the consecutive list from 1 to n.",
+          "reviewer": "site-review-Mxhz_yXzV0DKNJ7eQHXSQk2Xrge9CQKm5m1z0eB1UGg",
+          "scope": "The registration covers Conjecture 6.1. Section 6 also poses eventual fixed-point behavior of the 21̇-machine in Conjecture 6.2 and asks about extensions to Coxeter groups, words, and partition diagrams.",
+          "source_statement": "ArXiv 2411.11914v2, §6, p. 10, Conjecture 6.1 gives the central binomial count of the elements of S_n sorted by the 12̇-machine."
+        },
+        "dependencies": "The paper supplies the reduction of the dotted pass to peak-run reversal in Proposition 3.1 and the greedy definition of West's map. The frozen file uses Mathlib's list operations, Set.ncard and Nat.choose.",
+        "domains": "The size is a positive natural number. The one-line list represents a permutation of distinct natural labels from 1 through n.",
+        "evidence": {
+          "audit_sha256": "0d8d2ca15cc984b2f1370042ab5d4f0525705803eaeca9865dd8513bdb7dfe88",
+          "owner_pull_request": 1,
+          "proposal_sha256": "0fd5e19f687dc9c78261512647a1bedb4030c6cc65bc6436d2109dca89dd2a35"
+        },
+        "nonvacuity": "The identity belongs to the counted set for every positive n. Its peak runs are singletons, and West's pass of an increasing list emits that same list.",
+        "preparer": "site-publication-a2a710ed0c6f89da9671c4d6dffff77b30726fb7",
+        "reviewer": "site-review-Mxhz_yXzV0DKNJ7eQHXSQk2Xrge9CQKm5m1z0eB1UGg",
+        "source_sha256": "4f41c7c301a942f8fc4a7df28a034c8319702436b2368fad96b73e0a001caa00",
+        "target_digest": "3ce5c2465e3e29fa4c70ff1b5a8e389f07205725b14f6e55daaf463f0478361f"
+      },
       "source": {
         "authors": [
           "Michael Yang",
@@ -36,7 +60,7 @@
         "revision": "a2a710ed0c6f89da9671c4d6dffff77b30726fb7",
         "sha256": "4f41c7c301a942f8fc4a7df28a034c8319702436b2368fad96b73e0a001caa00"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "3ce5c2465e3e29fa4c70ff1b5a8e389f07205725b14f6e55daaf463f0478361f"
     }
   }
